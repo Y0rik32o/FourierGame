@@ -135,8 +135,12 @@ public class FileManager {
 
         int option = JOptionPane.showConfirmDialog(null,"Did you saved everything you wanted to before import?");
         if (option == JOptionPane.YES_OPTION) {
-            String[] line = Files.readString(path).split("\n",-1);
+            String[] line = Files.readAllLines(path).toArray(String[]::new);
 
+            System.out.println("TEST:");
+            line[1].chars().forEach(System.out::println);
+            System.out.println("'" + line[1] + "'");
+            System.out.println("FIN TEST");
             int N = Integer.parseInt(line[1]);
             int M = Math.min(fourierPanel.harmonicCount,N);
             FourierPanel.asset.setFcsAmp(new FreqComponent[N]);

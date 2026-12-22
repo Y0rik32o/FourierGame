@@ -1,11 +1,12 @@
-
-
 import javax.swing.*;
 import java.awt.*;
 import java.awt.geom.NoninvertibleTransformException;
+import java.util.Locale;
 
 public class FourierMain {
     public static void main(String[] args) throws NoninvertibleTransformException {
+        Locale.setDefault(Locale.Category.FORMAT, Locale.US);
+
         Toolkit.getDefaultToolkit().setDynamicLayout(false);
         JFrame frame = new JFrame();
         frame.setLayout(null);
