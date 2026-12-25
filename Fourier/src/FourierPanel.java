@@ -4,75 +4,50 @@ import java.awt.event.*;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.NoninvertibleTransformException;
 import java.awt.geom.Path2D;
-import java.io.IOException;
 import java.util.ArrayList;
-import java.util.function.BiConsumer;
 
 public class FourierPanel extends JPanel implements MouseListener, MouseMotionListener{
-    public int harmonicCount = 20;
-    ArrayList<Pt> pts = new ArrayList<>();
-    public static AssetFrame asset = new AssetFrame("assetName","frameName");
-    public static BiConsumer<String,String> setName = (assetName, frameName)-> {
-        FourierPanel.asset.assetName=assetName;
-        FourierPanel.asset.frameName=frameName;
-    };
+    public int M = 20;
+    public static ArrayList<Pt> pts = new ArrayList<>();
+    FreqComponent[] fcs;
     AffineTransform affineTransform;
     AffineTransform invAffineTransform;
-    public  FourierTransform fourierTransform = new FourierTransform();
+    public static FourierTransform fourierTransform = new FourierTransform();
     long prev = System.currentTimeMillis();
     long now = System.currentTimeMillis();
-    long startTime = System.currentTimeMillis();
     int steps = 500;
     Pt dragging = null;
     Path2D curve;
-    int hitbox = 6;
+
 
     int clip = 1000;
     int bound = 10;
-    static UpperPanel.Mode mode = UpperPanel.Mode.FRAME;
-    public static Runnable setMode = () -> {
-        mode = UpperPanel.mode;
-    };
-    public static boolean isFirstAnimFrame = false;
-    Timer timer = new Timer(16, e -> {
-        if (mode == UpperPanel.Mode.ANIMATION){
-            updateFourier();
-            this.repaint();
-        }
-    });
-
-
-
 
     public FourierPanel() throws NoninvertibleTransformException {
         for (int i = 0; i < 10; i++) {
             pts.add(new Pt(70 * Math.cos(2 * Math.PI * i / 10), 70 * Math.sin(2 * Math.PI * i / 10)));
         }
-        updateFourier();
         FileManager fileManager = new FileManager(this);
+        updateFourier();
         createAffineTransform();
         this.setMinimumSize(new Dimension(200,200));
 
         addMouseListener(this);
         addMouseMotionListener(this);
-        this.timer.start();
     }
 
-    public void setHarmonicCount(int harmonicCount) {
-        this.harmonicCount = Math.clamp(harmonicCount,1,this.steps);
+    public void setM(int m) {
+        this.M = Math.clamp(m,1,this.steps);
     }
-    public void setSteps(int steps){
+    public void setSteps(int steps) {
         this.steps = Math.max(steps,1);
-        setHarmonicCount(this.harmonicCount);
+        setM(this.M);
         rebuildPath();
     }
 
     void updateFourier() {
-        asset.setFcs(this.fourierTransform.Fourier(MathUtils.interpolate(this.pts, this.steps)));
+        this.fcs = fourierTransform.invFourier(this.fourierTransform.Fourier(MathUtils.interpolate(this.pts, this.steps)),M);
         rebuildPath();
-    }
-    void updateFourierForSaving() {
-        asset.setFcs(this.fourierTransform.Fourier(MathUtils.interpolate(this.pts,FileManager.N)));
     }
 
     void createAffineTransform() throws NoninvertibleTransformException {
@@ -83,35 +58,8 @@ public class FourierPanel extends JPanel implements MouseListener, MouseMotionLi
         this.invAffineTransform = affineTransform.createInverse();
     }
 
-    void rebuildPath(){
-        if (mode == UpperPanel.Mode.FRAME) {
-            this.curve = PathBuild.createPath(asset.getFcsAmp(), this.harmonicCount, this.steps);
-            if (!this.isFirstAnimFrame){
-                this.isFirstAnimFrame = true;
-                updateFourier();
-                this.repaint();
-            };
-        } else if (mode == UpperPanel.Mode.ANIMATION) {
-            if (this.isFirstAnimFrame){
-                this.startTime = System.currentTimeMillis();
-                isFirstAnimFrame = false;
-                updateFourier();
-                this.repaint();
-            }
-            //TODO??
-            AssetFrame a;
-            AssetFrame b;
-            try {
-                a = FileManager.readToAsset("bob", "frameName");
-                b = FileManager.readToAsset("bob", "happy");
-            } catch (IOException e) {
-                JOptionPane.showMessageDialog(null,"File to rebuild path does not exist!","Error!",JOptionPane.ERROR_MESSAGE);
-                return;
-            }
-            int t = (int) (System.currentTimeMillis() - startTime);
-            AssetFrame c = Interpolations.interpolate(a,b,t,500,Interpolations.CUBIC);//TODO
-            this.curve = PathBuild.createPath(c.getFcsAmp(), this.harmonicCount, this.steps);
-        }
+    void rebuildPath() {
+        this.curve = PathBuild.createPath(this.fcs, this.steps);
     }
 
     @Override
@@ -135,7 +83,7 @@ public class FourierPanel extends JPanel implements MouseListener, MouseMotionLi
         g2.transform(affineTransform);
         float scale = (float) (1.0 / affineTransform.getScaleX());
 
-        if (FrameUIPanel.lineCheckBox.isSelected()) {
+        if (UIPanel.lineCheckBox.isSelected()) {
             g2.setColor(Colors.cLine);
             g2.setStroke(new BasicStroke(scale, BasicStroke.CAP_SQUARE, BasicStroke.JOIN_ROUND, 10f * scale, new float[]{15f * scale, 20f * scale, 10f * scale, 10f * scale}, 0f * scale));
             for (int i = 1; i < this.pts.size(); i++) {
@@ -148,12 +96,12 @@ public class FourierPanel extends JPanel implements MouseListener, MouseMotionLi
         if (this.curve==null) {
             rebuildPath();
         }
-        if (FrameUIPanel.curveCheckBox.isSelected()) {
+        if (UIPanel.curveCheckBox.isSelected()) {
             g2.setColor(Colors.cCurve);
             g2.draw(curve);
         }
         g2.transform(this.invAffineTransform);
-        if (FrameUIPanel.pointsCheckBox.isSelected()) {
+        if (UIPanel.pointsCheckBox.isSelected()) {
             for (int i = 0; i < this.pts.size(); i++) {
                 g2.setColor(Colors.cPoint);
                 Pt pt = this.pts.get(i).transform(affineTransform);
@@ -181,7 +129,7 @@ public class FourierPanel extends JPanel implements MouseListener, MouseMotionLi
         for (int i = this.pts.size() - 1; i >= 0; i--) {
             Pt pt = pts.get(i);
             Pt ptAtScreen = pt.transform(affineTransform);
-            if (Math.abs(ptAtScreen.getX() - mx) <= hitbox && Math.abs(ptAtScreen.getY() - my) <= hitbox) {
+            if (Math.abs(ptAtScreen.getX() - mx) <= 4 && Math.abs(ptAtScreen.getY() - my) <= 4) {
                 if (e.getButton()==MouseEvent.BUTTON1){
                     this.dragging = pt;
                     break;
@@ -202,7 +150,7 @@ public class FourierPanel extends JPanel implements MouseListener, MouseMotionLi
                 Pt pt1 = pts.get((i + 1) % size);
                 Pt pt0AtScreen = pt0.transform(affineTransform);
                 Pt pt1AtScreen = pt1.transform(affineTransform);
-                if (MathUtils.distanceToSegment(pt0AtScreen, pt1AtScreen, m) <= hitbox) {
+                if (MathUtils.distanceToSegment(pt0AtScreen, pt1AtScreen, m) <= 4) {
                     Pt newPoint = m.transform(invAffineTransform);
                     pts.add(i + 1, newPoint);
                     dragging = pts.get(i + 1);

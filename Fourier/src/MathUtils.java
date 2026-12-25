@@ -1,7 +1,4 @@
-import java.awt.*;
 import java.util.ArrayList;
-import java.util.Vector;
-import java.util.function.Function;
 
 public class MathUtils {
     public static double segmentLength(Pt A, Pt B){
@@ -57,31 +54,5 @@ public class MathUtils {
             }
         }
         return out;
-    }
-    public static Rectangle rect (int x1, int y1, int x2, int y2){
-        int xa = Math.min(x1,x2);
-        int ya = Math.min(y1,y2);
-        int xb = Math.max(x1,x2);
-        int yb = Math.max(y1,y2);
-        return new Rectangle(xa,ya,xb-xa,yb-ya);
-    }
-    public static FreqComponent[] interpolation(Complex[] A, Complex[] B, int time, int period, Function<Vector<Double>,Double> f, int M){
-        int lenA = A.length-1;
-        int lenB = B.length-1;
-        FreqComponent[] outs = new FreqComponent[M];
-        for (int i=0;i<2000;i++){
-            Complex a = A[lenA];
-            if (i<=lenA){
-                a = A[i];
-            }
-            Complex b = B[lenB];
-            if (i<=lenB){
-                b = B[i];
-            }
-            FreqComponent out = new FreqComponent();
-            outs[i] = new FreqComponent(new Complex(Interpolations.calculate(a.re,b.re,time,period,f),Interpolations.calculate(a.im,b.im,time,period,f)),i);
-
-       }
-       return outs;
     }
 }

@@ -1,14 +1,13 @@
 import java.awt.geom.Path2D;
 
 public class PathBuild {
-    public static Path2D createPath(FreqComponent[] fcs, int M, int steps){
+    public static Path2D createPath(FreqComponent[] fcs ,int steps){
         Complex[] points = new Complex[steps];
         for (int step=0;step<steps;step++){
             double t = (step+0.0)/steps;
             double dAngle = 2*Math.PI*t;
             points[step] = new Complex();
-            for (int i = 0; i<M; i++){
-                FreqComponent fc = fcs[i];
+            for (FreqComponent fc: fcs){
                 double angle = dAngle*fc.getFreq();
                 points[step].add(Complex.mul(new Complex(Math.cos(angle),Math.sin(angle)),fc.getAmp()));
             }

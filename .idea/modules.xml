@@ -2,7 +2,8 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
-      <module fileurl="file://$PROJECT_DIR$/.idea/FourierGame.iml" filepath="$PROJECT_DIR$/.idea/FourierGame.iml" />
+      <module fileurl="file://$PROJECT_DIR$/Fourier/Fourier.iml" filepath="$PROJECT_DIR$/Fourier/Fourier.iml" />
+      <module fileurl="file://$PROJECT_DIR$/MainProject/MainProject.iml" filepath="$PROJECT_DIR$/MainProject/MainProject.iml" />
     </modules>
   </component>
 </project>

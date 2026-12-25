@@ -2,7 +2,7 @@ import javax.swing.*;
 
 public class Main {
     public static void main(String[] args) { // to see how IntelliJ IDEA suggests fixing it.
-        Asset vasya = new Asset("");
+        Asset vasya = new Asset(1000, 400, 180,300, "Vasya");
 
         // Создаем панель, даем ей сразу информацию про двух человечков
         // чтобы в момент отрисовки она смогла отрисовать обоих
